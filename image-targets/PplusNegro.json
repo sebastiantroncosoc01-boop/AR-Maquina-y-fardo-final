@@ -1,0 +1,23 @@
+{
+  "type": "PLANAR",
+  "properties": {
+    "top": 0,
+    "left": 262,
+    "width": 756,
+    "height": 1008,
+    "isRotated": false,
+    "originalWidth": 1280,
+    "originalHeight": 1008
+  },
+  "imagePath": "image-targets/PplusNegro_luminance.jpg",
+  "metadata": null,
+  "name": "PplusNegro",
+  "resources": {
+    "originalImage": "PplusNegro_original.jpg",
+    "croppedImage": "PplusNegro_cropped.jpg",
+    "thumbnailImage": "PplusNegro_thumbnail.jpg",
+    "luminanceImage": "PplusNegro_luminance.jpg"
+  },
+  "created": 1796055219007,
+  "updated": 1796055222667
+}

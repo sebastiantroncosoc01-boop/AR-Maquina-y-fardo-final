@@ -211,4 +211,185 @@
       right: 0; 
       display: flex; 
       justify-content: center; 
-      gap: 12px;
+      gap: 12px; 
+      padding: 0 16px;
+      z-index: 10; 
+    }
+    
+    .btn { 
+      padding: 13px 22px; 
+      background: #1f2328; 
+      color: white; 
+      border: 2px solid #444c56; 
+      border-radius: 8px; 
+      font-weight: bold; 
+      font-size: 15px;
+      cursor: pointer; 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+    
+    .btn.activa,
+    .btn:active {
+      background: #f2b705;
+      color: #1f2328;
+      border-color: #f2b705;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-superior">
+    <div class="barra-superior">
+      <div class="info-superior">
+        <strong id="titulo-maquina">IMABE H-80/65-AR</strong>
+        <span>Desliza para rotar · Pellizca para acercar</span>
+      </div>
+
+      <button class="ar-button" onclick="window.location.href='ar.html'">
+        Abrir Realidad Aumentada
+      </button>
+    </div>
+
+    <!-- Tabla desplegable de especificaciones -->
+    <div id="panel-specs" class="panel-specs">
+      <button class="specs-header" onclick="toggleSpecs()" aria-expanded="true">
+        <span>Especificaciones Técnicas</span>
+        <span class="specs-flecha">▼</span>
+      </button>
+      <div class="specs-contenido">
+        <table class="tabla-specs">
+          <tbody id="cuerpo-specs"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="loader-3d" class="indicador-carga">
+    <div class="spinner"></div>
+    <span id="texto-carga">Cargando Máquina IMABE...</span>
+  </div>
+
+  <!-- Visor 3D en reposo cargando IMABE desde el inicio -->
+  <model-viewer 
+    id="mv-visor" 
+    src="assets/GLBAnimacionCompleta_MaquinayFardo_IMABE.glb" 
+    reveal="auto"
+    loading="eager"
+    camera-controls 
+    touch-action="pan-y"
+    shadow-intensity="1">
+  </model-viewer>
+
+  <!-- Botones para cambiar de máquina -->
+  <div class="menu-maquinas">
+    <button id="btn-imabe" class="btn activa" onclick="cambiarVisor('imabe')">IMABE</button>
+    <button id="btn-presona" class="btn" onclick="cambiarVisor('presona')">Presona</button>
+  </div>
+
+  <script>
+    const RUTA_IMABE = 'assets/GLBAnimacionCompleta_MaquinayFardo_IMABE.glb';
+    const RUTA_PRESONA = 'assets/GLBAnimacionCompleta_MaquinayFardo_PRESONA.glb';
+
+    const ESPECIFICACIONES = {
+      imabe: {
+        titulo: 'IMABE H-80/65-AR',
+        datos: [
+          ['Fuerza de prensado', '70 T'],
+          ['Producción (bagazo)', '6 – 10 T/h'],
+          ['Potencia motor', '36,7 kW (50 CV)'],
+          ['Sección de bala', '800 × 640 mm'],
+          ['Peso fardo (2,2 m)', '550 – 650 kg'],
+          ['Boca de carga', '1.200 × 800 mm'],
+          ['Atado automático', '4 alambres vert.'],
+          ['Peso aprox.', '12.000 kg']
+        ]
+      },
+      presona: {
+        titulo: 'Presona LP 60 EH1 / EH2',
+        datos: [
+          ['Fuerza (Pre + Princ.)', '25 + 60 T'],
+          ['Producción (50 kg/m³)', '11–13 / 13–16 T/h'],
+          ['Potencia motor', '37 kW / 45 kW'],
+          ['Sección de bala', '1.100 × 750 mm'],
+          ['Densidad de bala', '420 – 570 kg/m³'],
+          ['Boca de carga', '1.250 × 1.100 mm'],
+          ['Atado automático', '5 alambres vert.'],
+          ['Peso aprox.', '18.000 kg']
+        ]
+      }
+    };
+
+    const visor = document.getElementById('mv-visor');
+    const titulo = document.getElementById('titulo-maquina');
+    const btnImabe = document.getElementById('btn-imabe');
+    const btnPresona = document.getElementById('btn-presona');
+    const loader = document.getElementById('loader-3d');
+    const textoCarga = document.getElementById('texto-carga');
+    const panelSpecs = document.getElementById('panel-specs');
+    const cuerpoSpecs = document.getElementById('cuerpo-specs');
+
+    function renderizarSpecs(tipo) {
+      const info = ESPECIFICACIONES[tipo];
+      titulo.textContent = info.titulo;
+      cuerpoSpecs.innerHTML = info.datos
+        .map(([etiqueta, valor]) => `<tr><th>${etiqueta}</th><td>${valor}</td></tr>`)
+        .join('');
+    }
+
+    function toggleSpecs() {
+      const colapsado = panelSpecs.classList.toggle('colapsado');
+      panelSpecs.querySelector('.specs-header').setAttribute('aria-expanded', !colapsado);
+    }
+
+    function mostrarCarga(mensaje) {
+      textoCarga.textContent = mensaje || 'Cargando modelo 3D...';
+      loader.classList.remove('oculto');
+    }
+
+    function ocultarCarga() {
+      loader.classList.add('oculto');
+    }
+
+    visor.addEventListener('progress', (evento) => {
+      const progreso = Math.round(evento.detail.totalProgress * 100);
+      if (progreso < 100) {
+        mostrarCarga(`Cargando modelo 3D... ${progreso}%`);
+      } else {
+        ocultarCarga();
+      }
+    });
+
+    visor.addEventListener('load', () => {
+      ocultarCarga();
+    });
+
+    visor.addEventListener('error', () => {
+      textoCarga.textContent = 'Error al cargar el modelo 3D';
+    });
+
+    function cambiarVisor(tipo) {
+      renderizarSpecs(tipo);
+      if (tipo === 'imabe') {
+        mostrarCarga('Cargando Máquina IMABE...');
+        visor.src = RUTA_IMABE;
+        btnImabe.classList.add('activa');
+        btnPresona.classList.remove('activa');
+      } else {
+        mostrarCarga('Cargando Máquina Presona...');
+        visor.src = RUTA_PRESONA;
+        btnPresona.classList.add('activa');
+        btnImabe.classList.remove('activa');
+      }
+    }
+
+    // Cargar tabla inicial (IMABE) y colapsar automáticamente en pantallas pequeñas
+    renderizarSpecs('imabe');
+    if (window.innerWidth < 600) {
+      panelSpecs.classList.add('colapsado');
+      panelSpecs.querySelector('.specs-header').setAttribute('aria-expanded', 'false');
+    }
+  </script>
+
+</body>
+</html>
